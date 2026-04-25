@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Reminder App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input, button {
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    button {
+      background: #ff7e5f;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .message {
+      margin-top: 15px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .success {
+      color: green;
+    }
+
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🎂 Birthday Reminder</h1>
+
+  <form id="form">
+    <input type="text" id="username" placeholder="Name" required />
+    <input type="email" id="email" placeholder="Email" required />
+    <input type="date" id="dob" min="1900-01-01" max="2020-12-31" required />
+    <button type="submit">Add Birthday</button>
+  </form>
+
+  <div id="message" class="message"></div>
+</div>
+
+<script>
+  const form = document.getElementById("form");
+  const message = document.getElementById("message");
+
+  const BASE_URL = window.location.origin;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+      username: document.getElementById("username").value,
+      email: document.getElementById("email").value,
+      dob: document.getElementById("dob").value
+    };
+
+    try {
+      const res = await fetch(`${BASE_URL}/api/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      });
+
+      const result = await res.json();
+
+      message.style.display = "block";
+
+      if (!res.ok) {
+        message.className = "message error";
+        message.innerText = result.error || "Something went wrong";
+        return;
+      }
+
+      form.reset();
+
+      message.className = "message success";
+      message.innerText = "Successfully added";
+
+      setTimeout(() => {
+        message.style.display = "none";
+      }, 3000);
+
+    } catch (err) {
+      message.style.display = "block";
+      message.className = "message error";
+      message.innerText = "Failed to connect to server";
+      console.error(err);
+    }
+  });
+</script>
+
+</body>
+</html>
